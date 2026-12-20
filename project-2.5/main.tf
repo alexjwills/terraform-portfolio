@@ -69,7 +69,7 @@ resource "aws_iam_policy" "abac_shared_policy" {
             {
                 Action = "s3:GetObject"
                 Effect = "Allow"
-                Resource = "arn:aws:s3:::alexwills-amzn-s3-demo/*"
+                Resource = "arn:aws:s3:::${var.bucket_name}/*"
                 Condition = {
                 StringEquals = {
                     "s3:ExistingObjectTag/department" = "$${aws:PrincipalTag/department}"
@@ -79,7 +79,7 @@ resource "aws_iam_policy" "abac_shared_policy" {
             {
                 Effect   = "Allow"
                 Action   = "s3:ListBucket"
-                Resource = "arn:aws:s3:::alexwills-amzn-s3-demo"
+                Resource = "arn:aws:s3:::${var.bucket_name}"
             }
         ]
     })
@@ -114,7 +114,7 @@ resource "aws_ecs_task_definition" "abac_demo_task" {
             environment = [
                 {
                     name = "AWS_BUCKET_NAME"
-                    value = "alexwills-amzn-s3-demo"
+                    value = var.bucket_name
                 }
             ]
             logConfiguration = {
@@ -131,4 +131,9 @@ resource "aws_ecs_task_definition" "abac_demo_task" {
             cpu_architecture        = "ARM64"
             operating_system_family = "LINUX"
         }
+}
+
+variable "bucket_name" {
+  description = "S3 bucket name - supply your own, never commit a real one"
+  type        = string
 }
